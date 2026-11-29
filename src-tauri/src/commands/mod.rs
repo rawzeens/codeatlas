@@ -1,5 +1,9 @@
+mod cancel_scan;
+mod scan_repository;
 mod select_repository;
 
+pub use cancel_scan::cancel_scan;
+pub use scan_repository::{scan_repository, ScanRegistry};
 pub use select_repository::select_repository;
 
 use crate::database::{default_database_path, Database};
