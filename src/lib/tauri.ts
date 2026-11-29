@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError, AppInfo, DatabaseStatus } from "@/types/app";
+import type { RepositorySummary } from "@/types/repository";
 
 export function isTauriRuntime(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -25,6 +26,32 @@ export async function getDatabaseStatus(): Promise<DatabaseStatus> {
     };
   }
   return invoke<DatabaseStatus>("get_database_status");
+}
+
+export async function listRepositories(): Promise<RepositorySummary[]> {
+  if (!isTauriRuntime()) {
+    return [];
+  }
+  return invoke<RepositorySummary[]>("list_repositories");
+}
+
+export async function addRepository(path: string): Promise<RepositorySummary> {
+  if (!isTauriRuntime()) {
+    throw {
+      code: "CONFIGURATION",
+      message: "Opening repositories requires the CodeAtlas desktop app.",
+      recoverable: true,
+      suggestedAction: "Launch CodeAtlas with npm run tauri dev.",
+    } satisfies AppError;
+  }
+  return invoke<RepositorySummary>("add_repository", { path });
+}
+
+export async function removeRepository(repositoryId: string): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke("remove_repository", { repositoryId });
 }
 
 export function toAppError(error: unknown): AppError {
