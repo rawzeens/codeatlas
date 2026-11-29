@@ -12,8 +12,8 @@ pub mod scanner;
 pub mod settings;
 
 use commands::{
-    add_repository, get_app_info, get_database_status, list_repositories, remove_repository,
-    select_repository, AppState,
+    add_repository, cancel_scan, get_app_info, get_database_status, list_repositories,
+    remove_repository, scan_repository, select_repository, AppState, ScanRegistry,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -28,13 +28,16 @@ pub fn run() {
 
     tauri::Builder::default()
         .manage(state)
+        .manage(ScanRegistry::default())
         .invoke_handler(tauri::generate_handler![
             get_app_info,
             get_database_status,
             select_repository,
             list_repositories,
             add_repository,
-            remove_repository
+            remove_repository,
+            scan_repository,
+            cancel_scan
         ])
         .run(tauri::generate_context!())
         .expect("error while running CodeAtlas");
