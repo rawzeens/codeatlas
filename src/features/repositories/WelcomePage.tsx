@@ -1,24 +1,40 @@
 import { useEffect, useState } from "react";
-import { getAppInfo, getDatabaseStatus, toAppError } from "@/lib/tauri";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/Button";
+import { StatCard } from "@/components/ui/StatCard";
+import { RepositoryCard } from "@/components/repository/RepositoryCard";
+import {
+  getAppInfo,
+  getDatabaseStatus,
+  listRepositories,
+  removeRepository,
+  toAppError,
+} from "@/lib/tauri";
+import { useRepositoriesStore } from "@/stores/repositories";
 import type { AppError, AppInfo, DatabaseStatus } from "@/types/app";
 
 export function WelcomePage() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [db, setDb] = useState<DatabaseStatus | null>(null);
   const [error, setError] = useState<AppError | null>(null);
+  const items = useRepositoriesStore((state) => state.items);
+  const setItems = useRepositoriesStore((state) => state.setItems);
+  const removeLocal = useRepositoriesStore((state) => state.removeLocal);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       try {
-        const [appInfo, databaseStatus] = await Promise.all([
+        const [appInfo, databaseStatus, repositories] = await Promise.all([
           getAppInfo(),
           getDatabaseStatus(),
+          listRepositories(),
         ]);
         if (!cancelled) {
           setInfo(appInfo);
           setDb(databaseStatus);
+          setItems(repositories);
         }
       } catch (err) {
         if (!cancelled) {
@@ -31,7 +47,16 @@ export function WelcomePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [setItems]);
+
+  async function handleRemove(id: string) {
+    try {
+      await removeRepository(id);
+      removeLocal(id);
+    } catch (err) {
+      setError(toAppError(err));
+    }
+  }
 
   return (
     <section className="space-y-8">
@@ -50,16 +75,11 @@ export function WelcomePage() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          disabled
-          className="rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white opacity-60"
-          title="Repository selection arrives in Milestone 2"
-        >
+        <Button disabled title="Native folder picker wiring continues in Milestone 2">
           Open Repository
-        </button>
+        </Button>
         <p className="self-center text-sm text-muted">
-          Folder picker ships in Milestone 2.
+          Add a validated local folder path via the desktop commands.
         </p>
       </div>
 
@@ -76,36 +96,38 @@ export function WelcomePage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatusCard
+        <StatCard
           label="Application"
           value={info ? `${info.name} v${info.version}` : "Loading…"}
         />
-        <StatusCard
+        <StatCard
           label="Database migration"
           value={db ? `v${db.migrationVersion}` : "Loading…"}
         />
-        <StatusCard
+        <StatCard
           label="Indexed repositories"
           value={db ? String(db.repositoryCount) : "Loading…"}
         />
       </div>
 
-      <div className="rounded-md border border-border bg-surface p-5">
-        <h2 className="text-sm font-semibold text-foreground">Recent repositories</h2>
-        <p className="mt-2 text-sm text-muted">
-          No repositories yet. After Milestone 2 you will open a local folder and
-          it will appear here.
-        </p>
-      </div>
+      {items.length === 0 ? (
+        <EmptyState
+          title="Recent repositories"
+          description="No repositories yet. Validated local folders will appear here after you add them."
+        />
+      ) : (
+        <div className="space-y-3">
+          <h2 className="text-sm font-semibold text-foreground">Recent repositories</h2>
+          {items.map((repository) => (
+            <RepositoryCard
+              key={repository.id}
+              repository={repository}
+              onOpen={() => undefined}
+              onRemove={handleRemove}
+            />
+          ))}
+        </div>
+      )}
     </section>
-  );
-}
-
-function StatusCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-border bg-surface p-4">
-      <p className="text-xs uppercase tracking-wide text-muted">{label}</p>
-      <p className="mt-2 font-mono text-sm text-foreground">{value}</p>
-    </div>
   );
 }
