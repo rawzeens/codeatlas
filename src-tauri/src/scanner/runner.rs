@@ -32,12 +32,7 @@ pub fn run_discovery_scan(
     );
 
     if cancel.is_cancelled() {
-        return Ok(ScanSummary {
-            repository_id: repository_id.to_string(),
-            discovered_files: 0,
-            duration_ms: started.elapsed().as_millis() as u64,
-            cancelled: true,
-        });
+        return cancelled_summary(repository_id, started);
     }
 
     let files = discover_source_files(root)?;
@@ -46,31 +41,46 @@ pub fn run_discovery_scan(
     emit(
         app,
         repository_id,
-        ScanStage::SavingIndex,
-        90,
-        total,
+        ScanStage::ReadingConfiguration,
+        25,
+        0,
         total,
         None,
         started,
     );
 
     if cancel.is_cancelled() {
-        return Ok(ScanSummary {
-            repository_id: repository_id.to_string(),
-            discovered_files: 0,
-            duration_ms: started.elapsed().as_millis() as u64,
-            cancelled: true,
-        });
+        return cancelled_summary(repository_id, started);
+    }
+
+    emit(
+        app,
+        repository_id,
+        ScanStage::SavingIndex,
+        80,
+        total,
+        total,
+        files.first().map(|file| file.relative_path.clone()),
+        started,
+    );
+
+    if cancel.is_cancelled() {
+        // Preserve previous valid index: do not write partial discovery results.
+        return cancelled_summary(repository_id, started);
     }
 
     let tx = conn.unchecked_transaction()?;
     replace_discovered_files(&tx, repository_id, &files)?;
     tx.execute(
         "UPDATE repositories
-         SET last_scanned_at = datetime('now'),
-             last_scan_duration_ms = ?1
-         WHERE id = ?2",
-        rusqlite::params![started.elapsed().as_millis() as i64, repository_id],
+         SET last_scanned_at = ?1,
+             last_scan_duration_ms = ?2
+         WHERE id = ?3",
+        rusqlite::params![
+            chrono::Utc::now().to_rfc3339(),
+            started.elapsed().as_millis() as i64,
+            repository_id
+        ],
     )?;
     tx.commit()?;
 
@@ -90,6 +100,15 @@ pub fn run_discovery_scan(
         discovered_files: total,
         duration_ms: started.elapsed().as_millis() as u64,
         cancelled: false,
+    })
+}
+
+fn cancelled_summary(repository_id: &str, started: Instant) -> Result<ScanSummary, AppError> {
+    Ok(ScanSummary {
+        repository_id: repository_id.to_string(),
+        discovered_files: 0,
+        duration_ms: started.elapsed().as_millis() as u64,
+        cancelled: true,
     })
 }
 
