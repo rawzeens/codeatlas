@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 
 type AppShellProps = {
   children: ReactNode;
@@ -44,13 +45,7 @@ export function AppShell({ children }: AppShellProps) {
             >
               Settings
             </Link>
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2 py-1 text-xs text-muted">
-              <span
-                aria-hidden
-                className="h-1.5 w-1.5 rounded-full bg-success"
-              />
-              Offline
-            </span>
+            <StatusBadge label="Offline" tone="success" />
           </nav>
         </div>
       </header>
