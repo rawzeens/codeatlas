@@ -3,42 +3,33 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
 import { RepositoryCard } from "@/components/repository/RepositoryCard";
-import {
-  getAppInfo,
-  getDatabaseStatus,
-  listRepositories,
-  removeRepository,
-  toAppError,
-} from "@/lib/tauri";
-import { useRepositoriesStore } from "@/stores/repositories";
-import type { AppError, AppInfo, DatabaseStatus } from "@/types/app";
+import { getAppInfo, getDatabaseStatus, toAppError } from "@/lib/tauri";
+import { useRepositories } from "@/hooks/useRepositories";
+import type { AppInfo, DatabaseStatus } from "@/types/app";
 
 export function WelcomePage() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [db, setDb] = useState<DatabaseStatus | null>(null);
-  const [error, setError] = useState<AppError | null>(null);
-  const items = useRepositoriesStore((state) => state.items);
-  const setItems = useRepositoriesStore((state) => state.setItems);
-  const removeLocal = useRepositoriesStore((state) => state.removeLocal);
+  const { items, loading, error, refresh, openRepository, remove } =
+    useRepositories();
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       try {
-        const [appInfo, databaseStatus, repositories] = await Promise.all([
+        const [appInfo, databaseStatus] = await Promise.all([
           getAppInfo(),
           getDatabaseStatus(),
-          listRepositories(),
         ]);
         if (!cancelled) {
           setInfo(appInfo);
           setDb(databaseStatus);
-          setItems(repositories);
         }
+        await refresh();
       } catch (err) {
         if (!cancelled) {
-          setError(toAppError(err));
+          console.error(toAppError(err));
         }
       }
     }
@@ -47,16 +38,7 @@ export function WelcomePage() {
     return () => {
       cancelled = true;
     };
-  }, [setItems]);
-
-  async function handleRemove(id: string) {
-    try {
-      await removeRepository(id);
-      removeLocal(id);
-    } catch (err) {
-      setError(toAppError(err));
-    }
-  }
+  }, [refresh]);
 
   return (
     <section className="space-y-8">
@@ -75,11 +57,11 @@ export function WelcomePage() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button disabled title="Native folder picker wiring continues in Milestone 2">
-          Open Repository
+        <Button onClick={() => void openRepository()} disabled={loading}>
+          {loading ? "Working…" : "Open Repository"}
         </Button>
         <p className="self-center text-sm text-muted">
-          Add a validated local folder path via the desktop commands.
+          Choose a local folder. Source files are never modified.
         </p>
       </div>
 
@@ -106,24 +88,26 @@ export function WelcomePage() {
         />
         <StatCard
           label="Indexed repositories"
-          value={db ? String(db.repositoryCount) : "Loading…"}
+          value={String(items.length)}
         />
       </div>
 
       {items.length === 0 ? (
         <EmptyState
           title="Recent repositories"
-          description="No repositories yet. Validated local folders will appear here after you add them."
+          description="No repositories yet. Open a local TypeScript or JavaScript project to get started."
         />
       ) : (
         <div className="space-y-3">
-          <h2 className="text-sm font-semibold text-foreground">Recent repositories</h2>
+          <h2 className="text-sm font-semibold text-foreground">
+            Recent repositories
+          </h2>
           {items.map((repository) => (
             <RepositoryCard
               key={repository.id}
               repository={repository}
               onOpen={() => undefined}
-              onRemove={handleRemove}
+              onRemove={(id) => void remove(id)}
             />
           ))}
         </div>
