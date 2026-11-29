@@ -1,15 +1,27 @@
 //! Filesystem discovery and incremental scanning.
 
+pub mod binary;
+pub mod cancel;
 pub mod discover;
 pub mod exclusions;
 pub mod hash;
 pub mod language;
+pub mod options;
+pub mod path_safety;
 pub mod persist;
 pub mod progress;
+pub mod runner;
+pub mod summary;
 
+pub use binary::contains_nul_byte;
+pub use cancel::CancelFlag;
 pub use discover::{discover_source_files, DiscoveredFile};
 pub use exclusions::{is_excluded_dir_name, DEFAULT_EXCLUDED_DIRS, DEFAULT_MAX_FILE_BYTES};
 pub use hash::{count_lines, hash_file_contents};
 pub use language::{detect_language, SourceLanguage};
-pub use progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
+pub use options::ScanOptions;
+pub use path_safety::ensure_inside_root;
 pub use persist::replace_discovered_files;
+pub use progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
+pub use runner::run_discovery_scan;
+pub use summary::ScanSummary;
