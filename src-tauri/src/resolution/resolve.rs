@@ -2,7 +2,7 @@ use crate::errors::AppError;
 use crate::resolution::{join_relative, with_extensions, ResolutionStatus};
 use rusqlite::{params, Connection};
 use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub fn resolve_repository_imports(
     conn: &Connection,
