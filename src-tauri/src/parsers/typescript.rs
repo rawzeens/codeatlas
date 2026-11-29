@@ -147,7 +147,9 @@ fn named_export_identifier(line: &str) -> Option<String> {
         .filter(|token| !skip.contains(token) && !matches!(*token, "function" | "class" | "interface" | "type" | "enum" | "const" | "let" | "var"))
         .map(|token| {
             token
-                .trim_matches(|c| c == '{' || c == '}' || c == ',' || c == ';' || c == '=' || c == '(')
+                .trim_matches(|c| {
+                    c == '{' || c == '}' || c == ',' || c == ';' || c == '=' || c == '(' || c == ')'
+                })
                 .to_string()
         })
         .find(|token| !token.is_empty())
