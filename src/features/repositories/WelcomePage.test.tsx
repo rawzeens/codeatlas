@@ -21,6 +21,9 @@ describe("WelcomePage", () => {
         name: /understand any codebase visually/i,
       }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /open repository/i }),
+    ).toBeEnabled();
 
     await waitFor(() => {
       expect(screen.getByText(/CodeAtlas v0\.1\.0/i)).toBeInTheDocument();
@@ -38,7 +41,7 @@ describe("WelcomePage", () => {
       screen.getByRole("heading", { name: /recent repositories/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/after Milestone 2 you will open a local folder/i),
+      screen.getByText(/open a local TypeScript or JavaScript project/i),
     ).toBeInTheDocument();
   });
 });
