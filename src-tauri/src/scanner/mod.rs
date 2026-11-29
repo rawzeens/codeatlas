@@ -11,6 +11,7 @@ pub mod path_safety;
 pub mod persist;
 pub mod progress;
 pub mod runner;
+pub mod stage_order;
 pub mod summary;
 
 pub use binary::contains_nul_byte;
@@ -25,3 +26,5 @@ pub use persist::replace_discovered_files;
 pub use progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
 pub use runner::run_discovery_scan;
 pub use summary::ScanSummary;
+
+pub use stage_order::stage_order;
