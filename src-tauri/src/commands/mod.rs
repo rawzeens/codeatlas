@@ -1,9 +1,11 @@
 mod cancel_scan;
+mod graph;
 mod overview;
 mod scan_repository;
 mod select_repository;
 
 pub use cancel_scan::cancel_scan;
+pub use graph::get_dependency_graph;
 pub use overview::get_repository_overview;
 pub use scan_repository::{scan_repository, ScanRegistry};
 pub use select_repository::select_repository;
