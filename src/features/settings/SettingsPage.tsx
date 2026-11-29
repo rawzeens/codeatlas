@@ -1,4 +1,6 @@
 import { useThemeStore } from "@/stores/theme";
+import { PrivacyPanel } from "@/features/settings/PrivacyPanel";
+import { PageHeader } from "@/components/layout/PageHeader";
 import type { ThemeMode } from "@/types/app";
 
 const THEME_OPTIONS: { value: ThemeMode; label: string }[] = [
@@ -13,12 +15,10 @@ export function SettingsPage() {
 
   return (
     <section className="mx-auto max-w-2xl space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">Settings</h1>
-        <p className="text-muted">
-          Appearance and privacy controls for this device.
-        </p>
-      </div>
+      <PageHeader
+        title="Settings"
+        description="Appearance and privacy controls for this device."
+      />
 
       <section className="space-y-4 rounded-md border border-border bg-surface p-5">
         <h2 className="text-sm font-semibold">Appearance</h2>
@@ -44,19 +44,12 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded-md border border-border bg-surface p-5">
-        <h2 className="text-sm font-semibold">Data and privacy</h2>
-        <p className="text-sm leading-relaxed text-muted">
-          CodeAtlas does not upload your source code. All repository analysis and
-          storage remain on this device. There are no analytics, remote fonts, or
-          cloud services.
-        </p>
-      </section>
+      <PrivacyPanel />
 
       <section className="space-y-2 rounded-md border border-border bg-surface p-5">
         <h2 className="text-sm font-semibold">About</h2>
         <p className="text-sm text-muted">
-          CodeAtlas v0.1.0 · Milestone 1 Foundation
+          CodeAtlas v0.1.0 · Milestone 2–3 in progress
         </p>
       </section>
     </section>
