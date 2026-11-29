@@ -6,12 +6,16 @@ type RepositoryCardProps = {
   repository: RepositorySummary;
   onOpen: (id: string) => void;
   onRemove: (id: string) => void;
+  onRescan?: (id: string) => void;
+  busy?: boolean;
 };
 
 export function RepositoryCard({
   repository,
   onOpen,
   onRemove,
+  onRescan,
+  busy = false,
 }: RepositoryCardProps) {
   return (
     <article className="rounded-md border border-border bg-elevated p-4">
@@ -31,10 +35,27 @@ export function RepositoryCard({
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
-          <Button variant="secondary" onClick={() => onOpen(repository.id)}>
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => onOpen(repository.id)}
+          >
             Open
           </Button>
-          <Button variant="ghost" onClick={() => onRemove(repository.id)}>
+          {onRescan ? (
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => onRescan(repository.id)}
+            >
+              Rescan
+            </Button>
+          ) : null}
+          <Button
+            variant="ghost"
+            disabled={busy}
+            onClick={() => onRemove(repository.id)}
+          >
             Remove
           </Button>
         </div>
