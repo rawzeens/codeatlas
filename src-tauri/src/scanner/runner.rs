@@ -2,7 +2,8 @@ use crate::errors::AppError;
 use crate::scanner::cancel::CancelFlag;
 use crate::scanner::discover::discover_source_files;
 use crate::scanner::options::ScanOptions;
-use crate::scanner::persist::replace_discovered_files;
+use crate::scanner::parse_index::parse_pending_files;
+use crate::scanner::persist::sync_discovered_files;
 use crate::scanner::progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
 use crate::scanner::summary::ScanSummary;
 use rusqlite::Connection;
@@ -32,7 +33,7 @@ pub fn run_discovery_scan(
     );
 
     if cancel.is_cancelled() {
-        return cancelled_summary(repository_id, started);
+        return Ok(cancelled_summary(repository_id, started));
     }
 
     let files = discover_source_files(root)?;
@@ -42,7 +43,7 @@ pub fn run_discovery_scan(
         app,
         repository_id,
         ScanStage::ReadingConfiguration,
-        25,
+        20,
         0,
         total,
         None,
@@ -50,27 +51,38 @@ pub fn run_discovery_scan(
     );
 
     if cancel.is_cancelled() {
-        return cancelled_summary(repository_id, started);
+        return Ok(cancelled_summary(repository_id, started));
     }
 
     emit(
         app,
         repository_id,
-        ScanStage::SavingIndex,
-        80,
-        total,
+        ScanStage::ParsingSourceFiles,
+        45,
+        0,
         total,
         files.first().map(|file| file.relative_path.clone()),
         started,
     );
 
     if cancel.is_cancelled() {
-        // Preserve previous valid index: do not write partial discovery results.
-        return cancelled_summary(repository_id, started);
+        return Ok(cancelled_summary(repository_id, started));
     }
 
+    emit(
+        app,
+        repository_id,
+        ScanStage::SavingIndex,
+        75,
+        total,
+        total,
+        None,
+        started,
+    );
+
     let tx = conn.unchecked_transaction()?;
-    replace_discovered_files(&tx, repository_id, &files)?;
+    let stats = sync_discovered_files(&tx, repository_id, &files)?;
+    let parsed = parse_pending_files(&tx, root, &stats.pending_parse_ids)?;
     tx.execute(
         "UPDATE repositories
          SET last_scanned_at = ?1,
@@ -98,18 +110,23 @@ pub fn run_discovery_scan(
     Ok(ScanSummary {
         repository_id: repository_id.to_string(),
         discovered_files: total,
+        added_files: stats.added,
+        updated_files: stats.updated,
+        unchanged_files: stats.unchanged,
+        removed_files: stats.removed,
+        parsed_files: parsed,
         duration_ms: started.elapsed().as_millis() as u64,
         cancelled: false,
     })
 }
 
-fn cancelled_summary(repository_id: &str, started: Instant) -> Result<ScanSummary, AppError> {
-    Ok(ScanSummary {
+fn cancelled_summary(repository_id: &str, started: Instant) -> ScanSummary {
+    ScanSummary {
         repository_id: repository_id.to_string(),
-        discovered_files: 0,
         duration_ms: started.elapsed().as_millis() as u64,
         cancelled: true,
-    })
+        ..Default::default()
+    }
 }
 
 fn emit(
