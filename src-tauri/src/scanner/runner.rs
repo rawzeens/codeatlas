@@ -2,6 +2,7 @@ use crate::errors::AppError;
 use crate::scanner::cancel::CancelFlag;
 use crate::scanner::discover::discover_source_files;
 use crate::scanner::options::ScanOptions;
+use crate::resolution::resolve_repository_imports;
 use crate::scanner::parse_index::parse_pending_files;
 use crate::scanner::persist::sync_discovered_files;
 use crate::scanner::progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
@@ -83,6 +84,17 @@ pub fn run_discovery_scan(
     let tx = conn.unchecked_transaction()?;
     let stats = sync_discovered_files(&tx, repository_id, &files)?;
     let parsed = parse_pending_files(&tx, root, &stats.pending_parse_ids)?;
+    emit(
+        app,
+        repository_id,
+        ScanStage::ResolvingDependencies,
+        88,
+        total,
+        total,
+        None,
+        started,
+    );
+    let _ = resolve_repository_imports(&tx, repository_id)?;
     tx.execute(
         "UPDATE repositories
          SET last_scanned_at = ?1,
