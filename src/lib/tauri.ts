@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError, AppInfo, DatabaseStatus } from "@/types/app";
+import type { RepositoryOverview } from "@/types/overview";
 import type { RepositorySummary } from "@/types/repository";
 
 export function isTauriRuntime(): boolean {
@@ -64,6 +65,19 @@ export async function removeRepository(repositoryId: string): Promise<void> {
     return;
   }
   await invoke("remove_repository", { repositoryId });
+}
+
+export async function getRepositoryOverview(
+  repositoryId: string,
+): Promise<RepositoryOverview> {
+  if (!isTauriRuntime()) {
+    throw {
+      code: "CONFIGURATION",
+      message: "Repository overview requires the CodeAtlas desktop app.",
+      recoverable: true,
+    } satisfies AppError;
+  }
+  return invoke<RepositoryOverview>("get_repository_overview", { repositoryId });
 }
 
 export function toAppError(error: unknown): AppError {
