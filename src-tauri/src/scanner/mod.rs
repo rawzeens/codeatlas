@@ -3,6 +3,8 @@
 pub mod binary;
 pub mod cancel;
 pub mod discover;
+#[cfg(test)]
+mod discover_fixture_tests;
 pub mod exclusions;
 pub mod hash;
 pub mod language;
