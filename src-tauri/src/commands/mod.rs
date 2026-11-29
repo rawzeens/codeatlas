@@ -1,3 +1,7 @@
+mod select_repository;
+
+pub use select_repository::select_repository;
+
 use crate::database::{default_database_path, Database};
 use crate::errors::AppError;
 use crate::models::{AppInfo, DatabaseStatus, RepositorySummary};
