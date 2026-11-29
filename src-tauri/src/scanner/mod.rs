@@ -9,6 +9,7 @@ pub mod exclusions;
 pub mod hash;
 pub mod language;
 pub mod options;
+pub mod parse_index;
 pub mod path_safety;
 pub mod persist;
 pub mod progress;
@@ -23,10 +24,10 @@ pub use exclusions::{is_excluded_dir_name, DEFAULT_EXCLUDED_DIRS, DEFAULT_MAX_FI
 pub use hash::{count_lines, hash_file_contents};
 pub use language::{detect_language, SourceLanguage};
 pub use options::ScanOptions;
+pub use parse_index::parse_pending_files;
 pub use path_safety::ensure_inside_root;
-pub use persist::replace_discovered_files;
+pub use persist::{sync_discovered_files, FileSyncStats};
 pub use progress::{ScanProgressEvent, ScanStage, SCAN_PROGRESS_EVENT};
 pub use runner::run_discovery_scan;
-pub use summary::ScanSummary;
-
 pub use stage_order::stage_order;
+pub use summary::ScanSummary;
