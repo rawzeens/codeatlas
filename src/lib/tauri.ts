@@ -28,6 +28,18 @@ export async function getDatabaseStatus(): Promise<DatabaseStatus> {
   return invoke<DatabaseStatus>("get_database_status");
 }
 
+export async function selectRepository(): Promise<string | null> {
+  if (!isTauriRuntime()) {
+    throw {
+      code: "CONFIGURATION",
+      message: "Opening repositories requires the CodeAtlas desktop app.",
+      recoverable: true,
+      suggestedAction: "Launch CodeAtlas with npm run tauri dev.",
+    } satisfies AppError;
+  }
+  return invoke<string | null>("select_repository");
+}
+
 export async function listRepositories(): Promise<RepositorySummary[]> {
   if (!isTauriRuntime()) {
     return [];
