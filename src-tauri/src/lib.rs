@@ -13,7 +13,7 @@ pub mod settings;
 
 use commands::{
     add_repository, get_app_info, get_database_status, list_repositories, remove_repository,
-    AppState,
+    select_repository, AppState,
 };
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -31,6 +31,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_app_info,
             get_database_status,
+            select_repository,
             list_repositories,
             add_repository,
             remove_repository
