@@ -2,16 +2,28 @@ import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
+import { Alert } from "@/components/ui/Alert";
 import { RepositoryCard } from "@/components/repository/RepositoryCard";
+import { ScanProgressPanel } from "@/features/scanning/ScanProgressPanel";
 import { getAppInfo, getDatabaseStatus, toAppError } from "@/lib/tauri";
-import { useRepositories } from "@/hooks/useRepositories";
+import { useRepositoryWorkflow } from "@/hooks/useRepositoryWorkflow";
 import type { AppInfo, DatabaseStatus } from "@/types/app";
 
 export function WelcomePage() {
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [db, setDb] = useState<DatabaseStatus | null>(null);
-  const { items, loading, error, refresh, openRepository, remove } =
-    useRepositories();
+  const {
+    items,
+    loading,
+    error,
+    progress,
+    scanning,
+    refresh,
+    openRepository,
+    rescan,
+    remove,
+    cancelActiveScan,
+  } = useRepositoryWorkflow();
 
   useEffect(() => {
     let cancelled = false;
@@ -57,8 +69,11 @@ export function WelcomePage() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => void openRepository()} disabled={loading}>
-          {loading ? "Working…" : "Open Repository"}
+        <Button
+          onClick={() => void openRepository()}
+          disabled={loading || scanning}
+        >
+          {loading || scanning ? "Working…" : "Open Repository"}
         </Button>
         <p className="self-center text-sm text-muted">
           Choose a local folder. Source files are never modified.
@@ -66,15 +81,18 @@ export function WelcomePage() {
       </div>
 
       {error ? (
-        <div
-          role="alert"
-          className="rounded-md border border-danger/40 bg-danger/10 px-4 py-3 text-sm"
-        >
-          <p className="font-medium text-danger">{error.message}</p>
-          {error.suggestedAction ? (
-            <p className="mt-1 text-muted">{error.suggestedAction}</p>
-          ) : null}
-        </div>
+        <Alert
+          title={error.message}
+          description={error.suggestedAction}
+          tone={error.code === "SCAN_CANCELLED" ? "warning" : "danger"}
+        />
+      ) : null}
+
+      {progress ? (
+        <ScanProgressPanel
+          progress={progress}
+          onCancel={() => void cancelActiveScan()}
+        />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-3">
@@ -86,10 +104,7 @@ export function WelcomePage() {
           label="Database migration"
           value={db ? `v${db.migrationVersion}` : "Loading…"}
         />
-        <StatCard
-          label="Indexed repositories"
-          value={String(items.length)}
-        />
+        <StatCard label="Indexed repositories" value={String(items.length)} />
       </div>
 
       {items.length === 0 ? (
@@ -106,8 +121,10 @@ export function WelcomePage() {
             <RepositoryCard
               key={repository.id}
               repository={repository}
-              onOpen={() => undefined}
+              onOpen={(id) => void rescan(id)}
               onRemove={(id) => void remove(id)}
+              onRescan={(id) => void rescan(id)}
+              busy={scanning}
             />
           ))}
         </div>
