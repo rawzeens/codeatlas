@@ -6,7 +6,9 @@ No accounts. No API keys. No source-code uploads.
 
 ## Status
 
-Milestone 1 (Foundation) in progress. See [docs/milestones.md](docs/milestones.md).
+**Milestone 1 — Foundation** (in progress / acceptance checks running).
+
+See [docs/milestones.md](docs/milestones.md).
 
 ## Privacy promise
 
@@ -24,6 +26,41 @@ CodeAtlas does not upload your source code. All repository analysis and storage 
 
 TypeScript and JavaScript: `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.cjs`
 
+## Development
+
+Requirements:
+
+- Node.js 22+
+- Rust stable
+- Platform dependencies for [Tauri 2](https://v2.tauri.app/start/prerequisites/)
+
+```bash
+npm install
+npm run tauri dev
+```
+
+Frontend-only (browser preview with mocked Tauri commands):
+
+```bash
+npm run dev
+```
+
+## Testing
+
+```bash
+npm run typecheck
+npm test
+cd src-tauri && cargo test
+```
+
+## Architecture
+
+React + TypeScript UI communicates with a Rust core through typed Tauri commands. Rust owns filesystem access, SQLite, parsing, and analysis. The UI owns presentation and temporary state.
+
+## Roadmap
+
+Milestones 2–10 cover repository management, scanning, parsing, resolution, graph UI, analysis, search, incremental indexing, and reports.
+
 ## License
 
-MIT (to be confirmed at release)
+[MIT](LICENSE)
