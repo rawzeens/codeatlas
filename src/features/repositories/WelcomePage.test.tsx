@@ -34,6 +34,11 @@ describe("WelcomePage", () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByText(/no repositories yet/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /recent repositories/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/after Milestone 2 you will open a local folder/i),
+    ).toBeInTheDocument();
   });
 });
