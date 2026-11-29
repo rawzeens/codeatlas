@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/Button";
 import { StatCard } from "@/components/ui/StatCard";
@@ -10,6 +11,7 @@ import { useRepositoryWorkflow } from "@/hooks/useRepositoryWorkflow";
 import type { AppInfo, DatabaseStatus } from "@/types/app";
 
 export function WelcomePage() {
+  const navigate = useNavigate();
   const [info, setInfo] = useState<AppInfo | null>(null);
   const [db, setDb] = useState<DatabaseStatus | null>(null);
   const {
@@ -70,7 +72,13 @@ export function WelcomePage() {
 
       <div className="flex flex-wrap gap-3">
         <Button
-          onClick={() => void openRepository()}
+          onClick={() => {
+            void openRepository().then((summary) => {
+              if (summary) {
+                navigate(`/repositories/${summary.id}`);
+              }
+            });
+          }}
           disabled={loading || scanning}
         >
           {loading || scanning ? "Working…" : "Open Repository"}
@@ -121,7 +129,7 @@ export function WelcomePage() {
             <RepositoryCard
               key={repository.id}
               repository={repository}
-              onOpen={(id) => void rescan(id)}
+              onOpen={(id) => navigate(`/repositories/${id}`)}
               onRemove={(id) => void remove(id)}
               onRescan={(id) => void rescan(id)}
               busy={scanning}
