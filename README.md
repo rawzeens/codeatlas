@@ -6,9 +6,9 @@ No accounts. No API keys. No source-code uploads.
 
 ## Status
 
-**Milestone 2–3 in progress** — repository management + file discovery.
+**Milestone 2–3 in progress** — open repository, discover files, scan progress, and rescan are wired.
 
-Milestone 1 foundation is in place (Tauri/React/SQLite/themes/tests).
+Next: complete incremental scan polish, then TypeScript parser (Milestone 4).
 
 See [docs/milestones.md](docs/milestones.md).
 
