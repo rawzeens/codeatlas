@@ -5,6 +5,11 @@ import type { AppError } from "@/types/app";
 export type ScanSummary = {
   repositoryId: string;
   discoveredFiles: number;
+  addedFiles: number;
+  updatedFiles: number;
+  unchangedFiles: number;
+  removedFiles: number;
+  parsedFiles: number;
   durationMs: number;
   cancelled: boolean;
 };
