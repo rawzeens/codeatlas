@@ -38,3 +38,28 @@ pub struct RepositorySummary {
     pub file_count: i64,
     pub warning_count: i64,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LanguageCount {
+    pub language: String,
+    pub file_count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LargestFile {
+    pub relative_path: String,
+    pub line_count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RepositoryOverview {
+    pub summary: RepositorySummary,
+    pub lines_of_code: i64,
+    pub language_breakdown: Vec<LanguageCount>,
+    pub largest_files: Vec<LargestFile>,
+    pub internal_dependency_count: i64,
+    pub parse_failure_count: i64,
+}
