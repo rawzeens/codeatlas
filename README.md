@@ -6,7 +6,9 @@ No accounts. No API keys. No source-code uploads.
 
 ## Status
 
-**Milestone 1 — Foundation** (in progress / acceptance checks running).
+**Milestone 2–3 in progress** — repository management + file discovery.
+
+Milestone 1 foundation is in place (Tauri/React/SQLite/themes/tests).
 
 See [docs/milestones.md](docs/milestones.md).
 
